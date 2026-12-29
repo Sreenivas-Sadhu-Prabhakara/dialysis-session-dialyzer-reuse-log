@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Dialysis Session &amp; Dialyzer-Reuse Log · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Dialysis Log <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where this log is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Health · India · haemodialysis centres</p>
+    <h1>Dialysis session and dialyzer-reuse log</h1>
+    <p class="lede">Record every session's weights, UF goal, BP, heparin and Kt/V. Before a reused dialyzer is connected, check it against your reuse limit and the patient it is labelled for. Consumables are drawn down per session, and each month's sessions are added up at the scheme rates you entered.</p>
+    <div class="who">
+      <span class="pill">Standalone and scheme-funded HD centres</span>
+      <span class="pill reg">PMNDP Operational Guidelines · PM-JAY HBP 2022</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="note bad" id="no-limit" hidden>No dialyzer reuse limit is set. The tool has no limit of its own, so no dialyzer can be labelled until you set your centre's limit under Settings.</p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="session" aria-pressed="true">Session</button>
+    <button type="button" data-tab="dialyzers" aria-pressed="false">Dialyzers</button>
+    <button type="button" data-tab="patients" aria-pressed="false">Patients</button>
+    <button type="button" data-tab="stock" aria-pressed="false">Consumables</button>
+    <button type="button" data-tab="billing" aria-pressed="false">Billing &amp; claims</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings &amp; log</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── session ───────── -->
+  <section class="card panel" id="panel-session">
+    <h2 id="session-title">Record a session</h2>
+    <div class="correcting" id="correcting" hidden>
+      <p>Correcting entry <strong id="correcting-id"></strong>. The original stays in the log, marked as superseded.</p>
+      <div class="field">
+        <label for="s-reason">What the correction fixes</label>
+        <input type="text" id="s-reason" autocomplete="off">
+      </div>
+      <button type="button" class="btn ghost" id="s-cancel">Cancel the correction</button>
+    </div>
+
+    <h3 class="sub">1 · Before connecting: check the dialyzer</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="s-patient">Patient</label>
+        <select id="s-patient"></select>
+      </div>
+      <div class="field">
+        <label for="s-dialyzer">Dialyzer <span class="hint">labelled for this patient</span></label>
+        <select id="s-dialyzer"></select>
+      </div>
+      <div class="field">
+        <label for="s-date">Session date <span class="hint">empty = today</span></label>
+        <div class="inp"><input type="date" id="s-date"></div>
+      </div>
+    </div>
+    <div class="field" id="s-tcv-field" hidden>
+      <label for="s-tcv">Bundle volume measured for this reuse (ml) <span class="hint" id="s-tcv-hint"></span></label>
+      <div class="inp"><input type="text" inputmode="decimal" id="s-tcv" autocomplete="off" placeholder="e.g. 92.5"></div>
+    </div>
+    <div class="btnrow tight"><button type="button" class="btn ghost" id="s-check">Check this dialyzer</button></div>
+    <div id="s-verdict" aria-live="polite"></div>
+
+    <h3 class="sub">2 · After the session: record it</h3>
+    <div class="row3">
+      <div class="field"><label for="s-prew">Pre-dialysis weight (kg)</label><input type="text" inputmode="decimal" id="s-prew" autocomplete="off" placeholder="e.g. 63.4"></div>
+      <div class="field"><label for="s-postw">Post-dialysis weight (kg)</label><input type="text" inputmode="decimal" id="s-postw" autocomplete="off" placeholder="e.g. 61.1"></div>
+      <div class="field"><label for="s-uf">UF goal (ml)</label><input type="text" inputmode="numeric" id="s-uf" autocomplete="off" placeholder="e.g. 2,500"></div>
+      <div class="field"><label for="s-prebp">Pre-dialysis BP (mmHg)</label><input type="text" id="s-prebp" autocomplete="off" placeholder="systolic/diastolic"></div>
+      <div class="field"><label for="s-postbp">Post-dialysis BP (mmHg)</label><input type="text" id="s-postbp" autocomplete="off" placeholder="systolic/diastolic"></div>
+      <div class="field"><label for="s-hep">Heparin (IU) <span class="hint">empty = not recorded</span></label><input type="text" inputmode="numeric" id="s-hep" autocomplete="off" placeholder="total units"></div>
+      <div class="field"><label for="s-min">Session length (minutes)</label><input type="text" inputmode="numeric" id="s-min" autocomplete="off" placeholder="e.g. 240"></div>
+      <div class="field"><label for="s-preu">Pre-dialysis urea <span class="hint">same unit as post</span></label><input type="text" inputmode="decimal" id="s-preu" autocomplete="off" placeholder="BUN or urea"></div>
+      <div class="field"><label for="s-postu">Post-dialysis urea</label><input type="text" inputmode="decimal" id="s-postu" autocomplete="off" placeholder="same unit"></div>
+      <div class="field"><label for="s-mktv">Kt/V from the machine <span class="hint">optional</span></label><input type="text" inputmode="decimal" id="s-mktv" autocomplete="off" placeholder="e.g. 1.32"></div>
+    </div>
+    <p class="ktv" id="s-ktv" aria-live="polite"></p>
+    <div class="field"><label for="s-note">Note</label><input type="text" id="s-note" autocomplete="off"></div>
+    <div class="btnrow"><button type="button" class="btn primary" id="s-save">Save the session</button></div>
+
+    <div class="stop" id="s-stop" hidden>
+      <p class="stop-head">STOP: this use breaks your reuse rules</p>
+      <ul id="s-stop-list"></ul>
+      <p>The session was not saved. Do not connect this dialyzer. If it <strong>has already been used</strong>, the use must still go in the log. Record it as a breach: say what happened and who was told. It will be marked for good.</p>
+      <div class="field"><label for="s-breach">What happened</label><input type="text" id="s-breach" autocomplete="off"></div>
+      <button type="button" class="btn danger" id="s-breach-save">Record the use as a breach</button>
+    </div>
+
+    <h3 class="sub">Session log</h3>
+    <div class="field narrow">
+      <label for="log-patient">Show</label>
+      <select id="log-patient"></select>
+    </div>
+    <div id="sessions"></div>
+  </section>
+
+  <!-- ───────── dialyzers ───────── -->
+  <section class="card panel" id="panel-dialyzers" hidden>
+    <h2>Label a dialyzer for one patient</h2>
+    <p class="hint">A labelled dialyzer is used only for the patient on its label. Its reuse limit is copied from your settings when it is labelled. A later lower limit applies to it; a later higher one does not.</p>
+    <div class="row3">
+      <div class="field"><label for="d-patient">Patient</label><select id="d-patient"></select></div>
+      <div class="field"><label for="d-model">Model</label><input type="text" id="d-model" autocomplete="off"></div>
+      <div class="field"><label for="d-lot">Lot / batch</label><input type="text" id="d-lot" autocomplete="off"></div>
+      <div class="field"><label for="d-on">Labelled on <span class="hint">empty = today</span></label><div class="inp"><input type="date" id="d-on"></div></div>
+      <div class="field"><label for="d-tcv">Baseline bundle volume (ml) <span class="hint" id="d-tcv-hint">before first use</span></label><input type="text" inputmode="decimal" id="d-tcv" autocomplete="off"></div>
+      <div class="field"><label for="d-item">Take it from stock item</label><select id="d-item"></select></div>
+    </div>
+    <div class="btnrow tight"><button type="button" class="btn primary" id="d-save">Label the dialyzer</button></div>
+
+    <h3 class="sub">Dialyzers</h3>
+    <div id="dialyzers"></div>
+  </section>
+
+  <!-- ───────── patients ───────── -->
+  <section class="card panel" id="panel-patients" hidden>
+    <h2 id="p-title">Add a patient</h2>
+    <div class="row3">
+      <div class="field"><label for="p-name">Name</label><input type="text" id="p-name" autocomplete="off"></div>
+      <div class="field"><label for="p-scheme">Paid by</label><select id="p-scheme"></select></div>
+      <div class="field"><label for="p-ben">Beneficiary number <span class="hint">PM-JAY ID or scheme card</span></label><input type="text" id="p-ben" autocomplete="off"></div>
+    </div>
+    <div class="check"><input type="checkbox" id="p-single"><label for="p-single">Single-use dialyzers only (your policy; PMNDP says never reuse for seropositive patients)</label></div>
+    <div class="field" id="p-single-field" hidden><label for="p-single-why">Why</label><input type="text" id="p-single-why" autocomplete="off"></div>
+    <div class="similar" id="p-similar" hidden>
+      <p id="p-similar-text"></p>
+      <div class="check"><input type="checkbox" id="p-confirm"><label for="p-confirm">This is a different person</label></div>
+    </div>
+    <div class="btnrow tight">
+      <button type="button" class="btn primary" id="p-save">Save the patient</button>
+      <button type="button" class="btn ghost" id="p-new" hidden>Add a new patient instead</button>
+    </div>
+    <p class="note">Changing a patient's scheme or number does not change sessions already recorded: each session keeps what was on file when it was saved. Every change is written to the log under Settings.</p>
+    <h3 class="sub">Patients</h3>
+    <div id="patients"></div>
+  </section>
+
+  <!-- ───────── consumables ───────── -->
+  <section class="card panel" id="panel-stock" hidden>
+    <h2>Consumables on the book</h2>
+    <p class="hint">Stock on hand is worked out each time from receipts, issues, count corrections, the kit of every session that counts, and dialyzers labelled from stock. Voiding a session gives its kit back. A figure below zero means something was used that was never booked in.</p>
+    <div id="stock"></div>
+
+    <h3 class="sub">Stock in or out</h3>
+    <div class="row3">
+      <div class="field"><label for="m-item">Item</label><select id="m-item"></select></div>
+      <div class="field"><label for="m-kind">Entry</label>
+        <select id="m-kind">
+          <option value="receipt">Received</option>
+          <option value="issue">Issued, not through a session</option>
+          <option value="correction-add">Count correction: found more</option>
+          <option value="correction-remove">Count correction: found less</option>
+        </select></div>
+      <div class="field"><label for="m-qty">Quantity <span class="hint">whole units</span></label><input type="text" inputmode="numeric" id="m-qty" autocomplete="off"></div>
+      <div class="field"><label for="m-date">Date <span class="hint">empty = today</span></label><div class="inp"><input type="date" id="m-date"></div></div>
+      <div class="field"><label for="m-note">Note <span class="hint">needed for issues and corrections</span></label><input type="text" id="m-note" autocomplete="off"></div>
+    </div>
+    <div class="btnrow tight"><button type="button" class="btn primary" id="m-save">Save the entry</button></div>
+
+    <h3 class="sub">Add a consumable</h3>
+    <div class="row3">
+      <div class="field"><label for="i-name">Name</label><input type="text" id="i-name" autocomplete="off" placeholder="e.g. Blood line set"></div>
+      <div class="field"><label for="i-unit">Unit</label><input type="text" id="i-unit" autocomplete="off" placeholder="set, piece, cartridge"></div>
+    </div>
+    <div class="similar" id="i-similar" hidden>
+      <p id="i-similar-text"></p>
+      <div class="check"><input type="checkbox" id="i-confirm"><label for="i-confirm">This is a different item</label></div>
+    </div>
+    <div class="btnrow tight"><button type="button" class="btn ghost" id="i-save">Add the item</button></div>
+    <p class="note">Tracking batch expiry is outside this tool. The Open MSME <a href="https://sreenivas-sadhu-prabhakara.github.io/batch-near-expiry-guardian/">Batch &amp; Near-Expiry Guardian</a> does that, and the <a href="https://sreenivas-sadhu-prabhakara.github.io/bio-medical-waste-manifest-tracker/">Bio-Medical Waste Manifest Tracker</a> handles discarded dialyzers and lines.</p>
+
+    <h3 class="sub">Stock entries</h3>
+    <div id="moves"></div>
+  </section>
+
+  <!-- ───────── billing ───────── -->
+  <section class="card panel" id="panel-billing" hidden>
+    <h2>Monthly claim summary</h2>
+    <div class="row3">
+      <div class="field"><label for="c-month">Month</label><div class="inp"><input type="month" id="c-month"></div></div>
+      <div class="field"><label for="c-scheme">Scheme</label><select id="c-scheme"></select></div>
+      <div class="field btnfield"><button type="button" class="btn primary" id="c-show">Show the summary</button></div>
+    </div>
+    <div id="claim"></div>
+
+    <h3 class="sub">Scheme rates per session</h3>
+    <p class="hint">The tool ships no rates. PM-JAY states set their own package rates, so a national figure may not be what you are paid. Enter the rate from your state's own package list, with the list's version date. A new entry applies to sessions on and after its effective date. To correct a mistyped rate, enter it again for the same date.</p>
+    <div class="row3">
+      <div class="field"><label for="r-scheme">Scheme</label><select id="r-scheme"></select></div>
+      <div class="field"><label for="r-code">Package code <span class="hint">as on the list</span></label><input type="text" id="r-code" autocomplete="off"></div>
+      <div class="field"><label for="r-amount">Rate per session (₹)</label><input type="text" inputmode="decimal" id="r-amount" autocomplete="off"></div>
+      <div class="field"><label for="r-from">Effective from</label><div class="inp"><input type="date" id="r-from"></div></div>
+      <div class="field"><label for="r-source">Read from <span class="hint">name of the list</span></label><input type="text" id="r-source" autocomplete="off"></div>
+      <div class="field"><label for="r-version">List version date</label><div class="inp"><input type="date" id="r-version"></div></div>
+    </div>
+    <div class="similar" id="r-reprice" hidden>
+      <p id="r-reprice-text"></p>
+      <ul id="r-reprice-list"></ul>
+      <div class="check"><input type="checkbox" id="r-confirm"><label for="r-confirm">Save it and re-price these sessions</label></div>
+    </div>
+    <div class="btnrow tight"><button type="button" class="btn ghost" id="r-save">Add the rate</button></div>
+    <div id="rates"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Your centre's figures</h2>
+    <p class="hint">Every figure here starts empty and is yours to set from the policy or guideline you follow. The buttons fill in a published figure for you to check; nothing applies until you save it.</p>
+    <div class="field"><label for="st-centre">Centre name</label><input type="text" id="st-centre" autocomplete="off"></div>
+
+    <div class="setting">
+      <div class="row2">
+        <div class="field"><label for="st-max">Dialyzer reuse limit <span class="hint">total uses, counting the first</span></label><input type="text" inputmode="numeric" id="st-max" autocomplete="off"></div>
+        <div class="field"><label for="st-max-src">Where it comes from</label><input type="text" id="st-max-src" autocomplete="off"></div>
+      </div>
+      <p class="hint" id="st-max-sugg"></p>
+      <button type="button" class="btn ghost small" data-suggest="maxUses">Fill in the PMNDP figure</button>
+    </div>
+    <div class="setting">
+      <div class="row2">
+        <div class="field"><label for="st-tcv">Bundle-volume threshold (%) <span class="hint">empty = not checked</span></label><input type="text" inputmode="numeric" id="st-tcv" autocomplete="off"></div>
+        <div class="field"><label for="st-tcv-src">Where it comes from</label><input type="text" id="st-tcv-src" autocomplete="off"></div>
+      </div>
+      <p class="hint" id="st-tcv-sugg"></p>
+      <button type="button" class="btn ghost small" data-suggest="tcv">Fill in the PMNDP figure</button>
+    </div>
+    <div class="setting">
+      <div class="row2">
+        <div class="field"><label for="st-ktv">Kt/V floor to flag below <span class="hint">empty = not judged</span></label><input type="text" inputmode="decimal" id="st-ktv" autocomplete="off"></div>
+        <div class="field"><label for="st-ktv-src">Where it comes from</label><input type="text" id="st-ktv-src" autocomplete="off"></div>
+      </div>
+      <p class="hint" id="st-ktv-sugg"></p>
+      <button type="button" class="btn ghost small" data-suggest="ktv">Fill in the KDOQI figure</button>
+    </div>
+
+    <h3 class="sub">Session kit <span class="hint">drawn from stock by every session</span></h3>
+    <div id="kit"></div>
+    <div class="btnrow tight"><button type="button" class="btn ghost small" id="kit-add">Add a kit line</button></div>
+    <div class="btnrow"><button type="button" class="btn primary" id="st-save">Save the settings</button></div>
+
+    <h3 class="sub">Change log</h3>
+    <p class="hint">Every change to a setting, a patient or the consumables list, oldest first. Nothing here can be edited.</p>
+    <div class="scrollbox" tabindex="0" id="changes"></div>
+    <p class="note">This log is held in one file on this machine, readable only by the computer account that runs the tool. Anyone who can use that account can read every patient's record. Back the file up, and keep it off shared machines.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, free and open-source tools for small businesses. MIT licence.</span>
+    <span>It records and counts; clinical decisions stay with your nephrologist.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

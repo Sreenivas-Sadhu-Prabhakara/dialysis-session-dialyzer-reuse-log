@@ -1,0 +1,100 @@
+/* Dialysis Session & Dialyzer-Reuse Log: the few components the shared kit
+   does not carry. Built from the kit's tokens so both themes work. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 8px; font-size: .98rem; }
+.panel p.hint, .setting p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+.hint { font-weight: 400; color: var(--ink-3); font-size: .78rem; }
+
+input[type=date], input[type=month] {
+  width: 100%; font: inherit; font-size: .95rem; padding: 10px 13px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+}
+input[type=date]:focus, input[type=month]:focus { outline: 2px solid var(--tool); outline-offset: 1px; }
+
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.row2 { gap: 0 12px; }
+.row3 > *, .row2 > * { min-width: 0; }
+@media (max-width: 720px) { .row3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .row3, .row2 { grid-template-columns: 1fr; } }
+.field.narrow { max-width: 320px; }
+.field.btnfield { display: flex; align-items: flex-end; }
+
+.btnrow.tight { margin-top: 0; margin-bottom: 8px; }
+.btn.small { font-size: .8rem; padding: 6px 11px; }
+.btn.danger { background: var(--bad); color: #fff; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+:root[data-theme="dark"] .btn.danger { color: #1a0d0c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.danger { color: #1a0d0c; } }
+
+.check { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 14px; font-size: .9rem; color: var(--ink-2); }
+.check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--tool); flex: none; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); }
+.note.bad { border-left-color: var(--bad); color: var(--ink); }
+
+.correcting, .similar { border: 1px solid var(--line-2); border-left: 3px solid var(--warn); border-radius: 8px;
+  background: var(--surface-2); padding: 12px 14px; margin: 0 0 14px; font-size: .9rem; }
+.correcting p, .similar p { margin: 0 0 10px; }
+.similar ul { margin: 0 0 10px; padding-left: 20px; font-size: .85rem; }
+
+/* the dialyzer verdict: the one answer that has to be impossible to misread */
+.verdict { border-radius: var(--radius); padding: 14px 16px; margin: 6px 0 4px; border: 2px solid var(--line-2); background: var(--surface-2); }
+.verdict .head { font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; }
+.verdict ul { margin: 8px 0 0; padding-left: 20px; font-size: .9rem; color: var(--ink); }
+.verdict .rule { font-size: .8rem; color: var(--ink-3); margin: 8px 0 0; }
+.verdict.ok { border-color: var(--ok); }
+.verdict.ok .head { color: var(--ok); }
+.verdict.stop { border-color: var(--bad); }
+.verdict.stop .head { color: var(--bad); }
+
+.stop { border: 2px solid var(--bad); border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; background: var(--surface-2); font-size: .9rem; }
+.stop .stop-head { font-weight: 800; color: var(--bad); margin: 0 0 6px; font-size: 1.05rem; }
+.stop ul { padding-left: 20px; }
+
+.ktv { font-size: .9rem; color: var(--ink-2); min-height: 1.4em; margin: 0 0 12px; }
+
+.setting { border-top: 1px solid var(--line); padding: 14px 0 6px; }
+
+/* records: each row is a card whose labels stay with their figures on a phone */
+.recs { display: grid; gap: 10px; }
+.rec { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; }
+.rec.muted { background: var(--surface-2); }
+.rec .top { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; margin-bottom: 6px; }
+.rec .title { font-weight: 700; }
+.rec .meta { font-size: .8rem; color: var(--ink-3); }
+.rec dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px 14px; margin: 6px 0 0; }
+.rec dt { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .03em; }
+.rec dd { margin: 0; font-size: .9rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rec .flags { margin: 8px 0 0; padding-left: 18px; font-size: .85rem; color: var(--ink); }
+.rec .flags li::marker { color: var(--warn); }
+.rec .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: flex-end; }
+.rec .acts input { max-width: 280px; padding: 7px 10px; font-size: .85rem; }
+.rec .neg { color: var(--bad); font-weight: 700; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .72rem;
+  padding: 3px 8px; border-radius: 6px; white-space: nowrap; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.chip.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+
+.claim-head { margin: 14px 0; }
+.claim-status { font-size: .9rem; margin: 6px 0 12px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); border-left: 3px solid var(--ok); background: var(--surface-2); }
+.claim-status.bad { border-left-color: var(--bad); }
+.layout-note { font-size: .82rem; color: var(--ink-2); }
+
+.scrollbox { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: .82rem; color: var(--ink-2); }
+.scrollbox p { margin: 4px 0; overflow-wrap: anywhere; }
+.scrollbox .when { font-family: var(--mono); color: var(--ink-3); }
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+.kitline { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+
+@media print {
+  .tabs, .flash, .hero, #no-limit, .panel:not(#panel-billing), #panel-billing > :not(#claim) { display: none !important; }
+  .rec { break-inside: avoid; }
+}

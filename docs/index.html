@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Dialysis Session &amp; Dialyzer-Reuse Log · Open MSME</title>
+<meta name="description" content="A free, offline session log for haemodialysis centres in India. It stops a patient-labelled dialyzer at your reuse limit before it is connected, draws consumables down per session, and adds up each month's sessions at the scheme rates you enter.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Dialysis Log <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Health · India · haemodialysis centres</p>
+    <h1>Dialysis session and dialyzer-reuse log</h1>
+    <p class="lede">At most centres the reuse count lives on a whiteboard and a sticker. A miscount puts a worn dialyzer on a patient, or one patient's dialyzer on another. This tool keeps the count in an append-only session log and stops a dialyzer before it is connected.</p>
+    <div class="who">
+      <span class="pill">Standalone and PMNDP / PM-JAY centres</span>
+      <span class="pill reg">PMNDP Operational Guidelines · PM-JAY HBP 2022</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Session log</h3><p>Pre/post weight, UF goal, pre/post BP, heparin, session length, dialyzer, and Kt/V. Kt/V is worked out from pre/post urea, or taken as read off the machine. The tool never edits an entry: a correction is a new entry that supersedes the old one, and both stay visible.</p></div>
+      <div class="feat"><h3>Reuse gate</h3><p>A dialyzer is labelled for one patient. Before connecting it, the tool checks the patient on the label, the use count against your limit, the bundle volume against your threshold, and whether the patient is marked single-use. Any failure is a STOP.</p></div>
+      <div class="feat"><h3>Consumables</h3><p>Each session draws its kit (blood lines, needles, anything you list) from stock. Stock on hand is worked out afresh from the entries every time. Voiding a session gives its kit back.</p></div>
+      <div class="feat"><h3>Scheme billing</h3><p>You enter each scheme's rate per session from your state's list, with the list's date. The monthly summary prices each session at the rate in force on its date. A session with no rate is shown as unpriced, never priced at ₹0.</p></div>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>Small haemodialysis units in India: standalone centres, district-hospital PPP units under the Pradhan Mantri National Dialysis Programme, and centres empanelled under Ayushman Bharat PM-JAY. It suits a unit where the nurse who reprocesses the dialyzers is also the one who keeps the register.</p>
+
+    <h2>The rules it uses, and where they come from</h2>
+    <p>The tool ships no reuse limit, threshold or rate as its own. Each one starts empty, and you set it from the policy you follow. The settings screen offers the published figures below for you to check and save as your own.</p>
+    <ul>
+      <li><strong>Reuse limit, PMNDP Operational Guidelines (MoHFW).</strong> The PDF on nhsrcindia.org, created 16 July 2026, gives the limit twice in different words. Page 14 says a dialyzer "can be re-used up to maximum of 5 times or till 80% of bundle volume, whichever is earlier". Page 46 says it "may be used for not more than 05 times". Read literally, the first allows six uses and the second five. The tool's setting is <em>total uses, counting the first</em>, and the figure it offers is the stricter reading: 5.</li>
+      <li><strong>Same patient only; never reuse for seropositive patients.</strong> Same guidelines, pages 22, 46 and 49: each dialyzer is labelled for re-use by the same patient, and "Dialyzer should not be reused for seropositive cases in any situation". In the tool, a patient marked single-use gets a limit of one use on every dialyzer, including any already labelled.</li>
+      <li><strong>Bundle volume at least 80% of baseline.</strong> PMNDP, page 14 ("till 80% of bundle volume"), which matches the total-cell-volume criterion of ANSI/AAMI RD47. Exactly 80% passes; 79.9% stops.</li>
+      <li><strong>Kt/V.</strong> Single-pool Kt/V uses the Daugirdas second-generation formula, spKt/V = −ln(R − 0.008·t) + (4 − 3.5·R)·UF/W (J Am Soc Nephrol 1993;4:1205–13). R is post-urea ÷ pre-urea, t is hours, UF is weight lost in kg and W is post-weight in kg. The floor offered for flagging is the KDOQI 2015 update's minimum delivered spKt/V of 1.2 per thrice-weekly session (target 1.4). We took that figure from summaries of the guideline, so check the guideline itself.</li>
+      <li><strong>Scheme rates.</strong> PM-JAY uses the Health Benefit Package 2022 list, but states set their own rates and packages, so the tool carries no rates at all. PMNDP aims at free dialysis for BPL patients and subsidised rates for others (Operational Guidelines, page 13). What a centre is paid per session comes from its own contract.</li>
+    </ul>
+
+    <h2>A worked example (made up)</h2>
+    <p>These figures are invented to show the arithmetic. Do not copy them.</p>
+    <p>Reuse limit 5, bundle-volume threshold 80%. Dialyzer D0001 is labelled for P001 with a baseline volume of 100.0 ml. Sessions on 15, 17, 19, 22 and 24 December pass, with bundle volumes of 95, 92, 90 and 88 ml before the reuses. On 26 December the check reads <strong>STOP: has already been used 5 time(s); this would be use 6 and the limit is 5 total uses</strong>.</p>
+    <p>Session 1 records pre-urea 120 and post-urea 39.6, 240 minutes, and weights of 68.4 kg before and 66.1 kg after. R = 0.33, so −ln(0.33 − 0.032) = 1.2107. The second term is (4 − 1.155) × 2.3 ÷ 66.1 = 0.0990. spKt/V = 1.31, URR = 67.0%.</p>
+    <p>A rate of ₹1,500 per session from 1 April prices the five December sessions at ₹7,500.00. Adding that rate after the sessions were recorded names all five before it saves.</p>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or later.</li>
+      <li>Build it: <code>git clone https://github.com/sreenivas-sadhu-prabhakara/dialysis-session-dialyzer-reuse-log &amp;&amp; cd dialysis-session-dialyzer-reuse-log &amp;&amp; go build</code></li>
+      <li>Run it: <code>./dialysis-session-dialyzer-reuse-log -data ./centre-log.json</code>, then open the address it prints (127.0.0.1:8080 by default).</li>
+      <li>Under Settings, set your reuse limit and its source. Then add consumables, patients and dialyzers.</li>
+    </ol>
+    <pre tabindex="0"><code>go test ./...    # the reuse gate, Kt/V, replay, billing and parsing tests</code></pre>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not produce the PM-JAY Transaction Management System claim or any state's claim form. The monthly summary is in this tool's own layout, for checking the claim you enter in the scheme's system.</li>
+      <li>It does not judge blood pressure, weight gain or any other clinical figure. It records them and flags only what you configure: the Kt/V floor, and a post-weight higher than the pre-weight.</li>
+      <li>It does not track batch expiry or waste. The <a href="https://sreenivas-sadhu-prabhakara.github.io/batch-near-expiry-guardian/">Batch &amp; Near-Expiry Guardian</a> and the <a href="https://sreenivas-sadhu-prabhakara.github.io/bio-medical-waste-manifest-tracker/">Bio-Medical Waste Manifest Tracker</a> do those jobs.</li>
+      <li>It does not sync between computers. The log is one file on one machine, readable only by the computer account that runs the tool.</li>
+      <li>The log is append-only through the tool, but it is not tamper-evident: anyone with access to the file can edit it.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence.</span>
+    <span>Records and counts. Clinical decisions stay with your nephrologist.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>
