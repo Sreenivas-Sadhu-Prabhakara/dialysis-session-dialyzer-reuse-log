@@ -504,3 +504,71 @@ func TestLookAlikeNames(t *testing.T) {
 		t.Fatal("a near-duplicate item was added without a question")
 	}
 }
+
+// ---------- found in review ----------
+
+func TestSameSessionTwiceIsRefused(t *testing.T) {
+	r := centre(t)
+	if _, err := r.AddRate(RateInput{Scheme: SchemePMJAY, Amount: "1,500", EffectiveFrom: "2026-01-01", Source: "State list", SourceVersion: "2026-01-01"}, now); err != nil {
+		t.Fatal(err)
+	}
+	first := record(t, r, input("P001", "D0001", "2026-12-03"))
+	if _, err := r.RecordSession(input("P001", "D0001", "2026-12-03"), now); err == nil || !strings.Contains(err.Error(), "already records") {
+		t.Fatalf("a double-clicked save was recorded again: %v", err)
+	}
+	if c, _ := r.MonthlyClaim("2026-12", SchemePMJAY, now); c.TotalPaise != 150000 || uses(r, "D0001") != 1 {
+		t.Fatalf("one session billed %d paise and counted %d uses", c.TotalPaise, uses(r, "D0001"))
+	}
+	fix := input("P001", "D0001", "2026-12-03")
+	fix.Supersedes, fix.Reason = first.ID, "BP misread"
+	record(t, r, fix) // correcting it on the same day is not a duplicate
+	record(t, r, input("P001", "D0001", "2026-12-05"))
+}
+
+func TestDialyzerDiscardedTodayIsStoppedToday(t *testing.T) {
+	r := centre(t)
+	last := record(t, r, input("P001", "D0001", "2026-12-20"))
+	if err := r.RetireDialyzer("D0001", "", "leak test failed", now); err != nil { // Discard records today, 2026-12-20
+		t.Fatal(err)
+	}
+	c, err := r.CheckUse("D0001", "P001", "2026-12-20", 0, 0)
+	if err != nil || c.OK {
+		t.Fatalf("a dialyzer discarded today read OK to connect today: %+v %v", c, err)
+	}
+	fix := input("P001", "D0001", "2026-12-20")
+	fix.Supersedes, fix.Reason = last.ID, "weight misread"
+	record(t, r, fix) // the use already logged that day can still be corrected
+}
+
+func TestCorrectionKeepsTheKitAndFloorItWasRecordedWith(t *testing.T) {
+	r := centre(t)
+	lines, _ := r.AddItem("Blood line set", "set", false, now)
+	saline, _ := r.AddItem("Saline bottle", "bottle", false, now)
+	if err := r.SetSettings(Settings{MaxUses: 5, MaxUsesSource: "x", KtVMin100: 140, KtVSource: "x", Kit: []KitLine{{lines.ID, 1}}}, now); err != nil {
+		t.Fatal(err)
+	}
+	s := record(t, r, input("P001", "D0001", "2026-12-02"))
+	if err := r.SetSettings(Settings{MaxUses: 5, MaxUsesSource: "x", KtVMin100: 120, KtVSource: "x", Kit: []KitLine{{lines.ID, 1}, {saline.ID, 1}}}, now); err != nil {
+		t.Fatal(err)
+	}
+	fix := input("P001", "D0001", "2026-12-02")
+	fix.Supersedes, fix.Reason, fix.Note = s.ID, "note typo", "fixed"
+	c := record(t, r, fix)
+	if st := r.Stock(); st[0].SessionDraws != 1 || st[1].SessionDraws != 0 {
+		t.Fatalf("correcting a note drew a kit the session never used: %+v", st)
+	}
+	if c.KtVMin100 != 140 {
+		t.Fatalf("a correction was judged against a later, relaxed floor: %d", c.KtVMin100)
+	}
+}
+
+func TestLogURRMatchesTheFormPreview(t *testing.T) {
+	r := centre(t)
+	in := input("P001", "D0001", "2026-12-02")
+	in.PreUrea, in.PostUrea = "97.1", "34.0" // 64.98%
+	s := record(t, r, in)
+	k, _ := SinglePoolKtV(s.PreUrea10, s.PostUrea10, s.Minutes, s.PreWeightG, s.PostWeightG)
+	if v := r.Views("")[0]; v.URRTenths != k.URRTenths || v.URRTenths != 650 {
+		t.Fatalf("log URR %d, form URR %d, want 650", v.URRTenths, k.URRTenths)
+	}
+}

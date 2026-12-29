@@ -262,7 +262,7 @@
         r.appendChild(dl([
           ["Dialyzer", s.dialyzerId + " · use " + s.useNumber + " of " + s.useLimit + " when recorded"],
           ["Weight pre → post", kg(s.preWeightG) + " → " + kg(s.postWeightG) + " kg"],
-          ["Lost vs UF goal", fixed(s.weightLossG, 0) + " g vs " + fixed(s.ufGoalMl, 0) + " ml (" + (s.ufGapMl >= 0 ? "+" : "") + s.ufGapMl + ")"],
+          ["Lost vs UF goal", fixed(s.weightLossG, 0) + " g vs " + fixed(s.ufGoalMl, 0) + " ml (" + (s.ufGapMl >= 0 ? "+" : "") + s.ufGapMl + " ml)"],
           ["BP pre / post", bp(s.preSys, s.preDia) + " / " + bp(s.postSys, s.postDia)],
           ["Heparin", s.heparinSet ? fixed(s.heparinIu, 0) + " IU" : "not recorded"],
           ["Length", s.minutes + " min"],

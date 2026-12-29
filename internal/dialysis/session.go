@@ -106,6 +106,12 @@ func (r *Register) RecordSession(in SessionInput, now time.Time) (Session, error
 		// A correction re-states a past session; it is billed as it was then.
 		s.Scheme, s.BeneficiaryID = original.Scheme, original.BeneficiaryID
 	}
+	// A double-click or a second nurse typing the same chart must not bill, count or draw a session twice.
+	for _, e := range r.EffectiveSessions() {
+		if e.ID != s.Supersedes && e.PatientID == p.ID && e.DialyzerID == in.DialyzerID && e.Date == on {
+			return Session{}, fmt.Errorf("entry %d already records a session for %s on %s with dialyzer %s. If this is the same session it is already in the log: use Correct on entry %d to change it", e.ID, p.ID, on, in.DialyzerID, e.ID)
+		}
+	}
 
 	if s.PreWeightG, _, err = field("Pre-dialysis weight (kg)", in.PreWeight, 3, 2000, 300000, true); err != nil {
 		return Session{}, err
@@ -166,6 +172,11 @@ func (r *Register) RecordSession(in SessionInput, now time.Time) (Session, error
 	s.UseNumber, s.UseLimit = check.UseNumber, check.Limit
 	s.KtVMin100 = r.Settings.KtVMin100
 	s.Kit = append([]KitLine{}, r.Settings.Kit...)
+	if original != nil {
+		// A correction re-states a past session: it drew that day's kit and is judged against that day's floor.
+		s.KtVMin100 = original.KtVMin100
+		s.Kit = append([]KitLine{}, original.Kit...)
+	}
 	r.Sessions = append(r.Sessions, s)
 	return s, nil
 }
@@ -234,7 +245,8 @@ func (r *Register) Views(patientID string) []SessionView {
 			v.WeightLossG = s.PreWeightG - s.PostWeightG
 			v.UFGapML = v.WeightLossG - s.UFGoalML
 			if s.PreUrea10 > 0 {
-				v.URRTenths = (s.PreUrea10 - s.PostUrea10) * 1000 / s.PreUrea10
+				// Rounded half up, as SinglePoolKtV does, so the log shows the URR the entry form showed.
+				v.URRTenths = ((s.PreUrea10-s.PostUrea10)*2000 + s.PreUrea10) / (2 * s.PreUrea10)
 			}
 			if len(s.Breaches) > 0 {
 				v.Flags = append(v.Flags, "Recorded as a reuse-rule breach: "+s.Breach)

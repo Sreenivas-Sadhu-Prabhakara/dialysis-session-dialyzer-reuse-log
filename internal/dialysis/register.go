@@ -591,8 +591,12 @@ func (r *Register) CheckUse(dialyzerID, patientID string, on Date, tcv10 int64, 
 	if d.PatientID != p.ID {
 		c.Problems = append(c.Problems, fmt.Sprintf("Dialyzer %s is labelled for %s %s, not for %s %s. A dialyzer is reused only for the patient it is labelled for.", d.ID, d.PatientID, d.PatientName, p.ID, p.Name))
 	}
-	if ret := r.retirement(d.ID); ret != nil && on > ret.On {
-		c.Problems = append(c.Problems, fmt.Sprintf("Dialyzer %s was discarded on %s (%s).", d.ID, ret.On, ret.Reason))
+	// The discard day itself is stopped too: Discard always records today, so "after" let a dialyzer
+	// that failed this morning's test read OK all day. Only a correction of a use already logged on it passes.
+	if ret := r.retirement(d.ID); ret != nil && on >= ret.On {
+		if orig := r.session(except); on > ret.On || orig == nil || orig.DialyzerID != d.ID {
+			c.Problems = append(c.Problems, fmt.Sprintf("Dialyzer %s was discarded on %s (%s). It is not to be connected again, that day or later.", d.ID, ret.On, ret.Reason))
+		}
 	}
 	if c.UseNumber > c.Limit {
 		if p.SingleUse && d.PatientID == p.ID {
